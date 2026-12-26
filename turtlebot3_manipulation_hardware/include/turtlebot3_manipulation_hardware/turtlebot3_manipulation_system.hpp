@@ -47,13 +47,7 @@ public:
 
   TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
   hardware_interface::CallbackReturn on_init(
-    const hardware_interface::HardwareInfo & info) override;
-
-  TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
-
-  TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
-  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
+    const hardware_interface::HardwareComponentInterfaceParams & params) override;
 
   TURTLEBOT3_MANIPULATION_HARDWARE_PUBLIC
   hardware_interface::CallbackReturn on_activate(
@@ -72,6 +66,14 @@ public:
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
 private:
+  // The arrays below are still the driver's own storage. What changed is that the framework no
+  // longer holds pointers into them, so read() publishes them with set_state() and write() collects
+  // commands with get_command() first. The interface names used are the ones SystemInterface
+  // generates from the URDF, which are the same joint/interface pairs the removed export_* methods
+  // constructed by hand.
+  void publish_states();
+  void collect_commands();
+
   uint8_t id_;
   std::string usb_port_;
   uint32_t baud_rate_;
